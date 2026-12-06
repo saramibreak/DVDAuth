@@ -2,7 +2,7 @@ TARGET := DVDAuth.out
 ifeq ($(shell uname),Linux)
   INCFLAGS := -I. -Ilibdvdcpxm/src -I_linux
 else ifeq ($(shell uname),Darwin)
-  INCFLAGS := -I. -Ilibdvdcpxm/src -I_linux -I/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks
+  INCFLAGS := -I. -iquote libdvdcpxm/src -I_linux -I/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks
   LIBS := -framework CoreFoundation -framework IOKit
 endif
 CFLAGS := -include _linux/defineForLinux.h
