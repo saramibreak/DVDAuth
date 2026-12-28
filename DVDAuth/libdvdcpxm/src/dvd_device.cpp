@@ -16,7 +16,7 @@ int dvddev_open(char* psz_target)
 	h_target = open(psz_target, O_RDONLY | O_NONBLOCK, 0777);
 #elif __MACH__
 	char* unmountCmd;
-	const char* cmd = "sudo /usr/sbin/diskutil unmountDisk";
+	const char* cmd = "/usr/sbin/diskutil unmountDisk";
 	const char* devNull = "> /dev/null";
 	size_t cmdLen = strlen(cmd) + strlen(psz_target) + strlen(devNull) + 3;
 	if ((unmountCmd = (char*)malloc(cmdLen)) == NULL) {

@@ -876,31 +876,34 @@ int dvd_init(char *psz_target, char* psz_protection)
 #if defined (__linux__) || defined (__MACH__)
 	h_dvd = dvddev_open(psz_target);
 #ifdef __linux__
-	const int nStrSize = _MAX_PATH;
-	char str[nStrSize] = {};
+	// The mount point isn't needed for css
+	if (strncmp(psz_protection, "css", 3) != 0) {
+		const int nStrSize = _MAX_PATH;
+		char str[nStrSize] = {};
 
-	_snprintf(str, nStrSize,
-		"findmnt -m | grep %s 2>/dev/null > /tmp/DVDAuth.txt", psz_target);
-	system(str);
+		_snprintf(str, nStrSize,
+			"findmnt -m | grep %s 2>/dev/null > /tmp/DVDAuth.txt", psz_target);
+		system(str);
 
-	FILE* fp = fopen("/tmp/DVDAuth.txt", "r");
-	if (!fp) {
-		fprintf(stderr, "Failed to open /tmp/DVDAuth.txt\n");
-		return -1;
-	}
+		FILE* fp = fopen("/tmp/DVDAuth.txt", "r");
+		if (!fp) {
+			fprintf(stderr, "Failed to open /tmp/DVDAuth.txt\n");
+			return -1;
+		}
 
-	char buf[nStrSize] = {};
-	fgets(buf, sizeof(buf), fp);
-	char* pTrimBuf[4] = {};
-	pTrimBuf[0] = _tcstok(buf, " "); // space
-	for (int nRoop = 1; nRoop < 4; nRoop++) {
-		pTrimBuf[nRoop] = strtok(NULL, " "); // space
-	}
-	printf("mount point: %s\n", pTrimBuf[0]);
-	remove("/tmp/DVDAuth.txt");
-	if (!pTrimBuf[0]) {
-		fprintf(stderr, "Failed to open %s\n", psz_target);
-		return -1;
+		char buf[nStrSize] = {};
+		fgets(buf, sizeof(buf), fp);
+		char* pTrimBuf[4] = {};
+		pTrimBuf[0] = _tcstok(buf, " "); // space
+		for (int nRoop = 1; nRoop < 4; nRoop++) {
+			pTrimBuf[nRoop] = strtok(NULL, " "); // space
+		}
+		printf("mount point: %s\n", pTrimBuf[0]);
+		remove("/tmp/DVDAuth.txt");
+		if (!pTrimBuf[0]) {
+			fprintf(stderr, "Failed to open %s\n", psz_target);
+			return -1;
+		}
 	}
 #endif
 #endif
